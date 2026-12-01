@@ -1,0 +1,53 @@
+{
+  "name": "garage",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host --port 4173",
+    "test": "vitest run",
+    "lint": "eslint src",
+    "format": "prettier --write src",
+    "check": "tsc --noEmit && eslint src && prettier --check src && vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@radix-ui/react-dialog": "^1.3.1",
+    "@radix-ui/react-slot": "^1.5.0",
+    "autoprefixer": "^10.6.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "dexie": "^4",
+    "dexie-react-hooks": "^1",
+    "fflate": "^0.8.3",
+    "i18next": "^27.1.2",
+    "postcss": "^8.5.33",
+    "react": "^18",
+    "react-dom": "^18",
+    "react-i18next": "^18.0.1",
+    "tailwind-merge": "^3.7.0",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@vitejs/plugin-react": "^4",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "^6",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5",
+    "typescript-eslint": "^8.73.0",
+    "vite": "^5",
+    "vite-plugin-pwa": "^0.20",
+    "vitest": "^2"
+  }
+}

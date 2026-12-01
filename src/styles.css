@@ -1,0 +1,67 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* shadcn "neutral" palette, kept strictly black and white. Follows the phone's light/dark setting. */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 4%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 4%;
+    --primary: 0 0% 9%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 0 0% 96%;
+    --accent-foreground: 0 0% 9%;
+    --destructive: 0 0% 9%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 90%;
+    --input: 0 0% 80%;
+    --ring: 0 0% 4%;
+    --radius: 0.5rem;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --background: 0 0% 4%;
+      --foreground: 0 0% 98%;
+      --card: 0 0% 4%;
+      --card-foreground: 0 0% 98%;
+      --primary: 0 0% 98%;
+      --primary-foreground: 0 0% 9%;
+      --secondary: 0 0% 15%;
+      --secondary-foreground: 0 0% 98%;
+      --muted: 0 0% 15%;
+      --muted-foreground: 0 0% 64%;
+      --accent: 0 0% 15%;
+      --accent-foreground: 0 0% 98%;
+      --destructive: 0 0% 98%;
+      --destructive-foreground: 0 0% 9%;
+      --border: 0 0% 18%;
+      --input: 0 0% 28%;
+      --ring: 0 0% 83%;
+      color-scheme: dark;
+    }
+  }
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 92% of the screen; dvh where the phone knows it (iOS 15.4+), vh before that */
+  .sheet-height {
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overscroll-behavior-y: none;
+  }
+}
