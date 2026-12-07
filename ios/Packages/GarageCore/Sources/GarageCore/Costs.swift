@@ -35,6 +35,10 @@ public struct DuePayment: Hashable, Sendable, Identifiable {
     public var recurring: Recurring
     public var due: String
     public var id: String { recurring.id + "@" + due }
+    public init(recurring: Recurring, due: String) {
+        self.recurring = recurring
+        self.due = due
+    }
 }
 
 /// The payments due from `from` to `to` that no stored payment stands in for.

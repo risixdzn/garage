@@ -520,15 +520,7 @@ struct RecurringDetailView: View {
                 }
                 Section("Payments") {
                     ForEach(Array(past), id: \.self) { due in
-                        let cost = stored.first { $0.due == due }
-                        Button { router.present(.settle(DuePayment(recurring: r, due: due))) } label: {
-                            LabeledContent {
-                                Text(cost?.isSkipped == true ? String(localized: "not paid") : fmt.money(cost?.amount ?? r.amount))
-                            } label: {
-                                Text(fmt.day(due))
-                            }
-                        }
-                        .tint(.primary)
+                        PastPaymentRow(recurring: r, due: due, cost: stored.first { $0.due == due })
                     }
                     if past.isEmpty { Text("No payments yet.").foregroundStyle(.secondary) }
                 }
@@ -559,5 +551,24 @@ struct RecurringDetailView: View {
         } else {
             ContentUnavailableView("Not Found", systemImage: "repeat")
         }
+    }
+}
+
+private struct PastPaymentRow: View {
+    @Environment(Store.self) private var store
+    @Environment(Router.self) private var router
+    let recurring: Recurring
+    let due: String
+    let cost: Cost?
+
+    var body: some View {
+        let fmt = store.fmt
+        let value: String = cost?.isSkipped == true ? String(localized: "not paid") : fmt.money(cost?.amount ?? recurring.amount)
+        Button {
+            router.present(.settle(DuePayment(recurring: recurring, due: due)))
+        } label: {
+            LabeledContent(fmt.day(due), value: value)
+        }
+        .tint(.primary)
     }
 }
