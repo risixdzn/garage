@@ -25,7 +25,7 @@ print(json.dumps({
             "buildVersion": build,
             "date": now,
             "localizedDescription": f"Build {build}",
-            "downloadURL": f"{base}/Garage.ipa?b={build}",
+            "downloadURL": f"{base}/Garage.ipa",
             "size": size,
             "minOSVersion": "26.0",
         }],

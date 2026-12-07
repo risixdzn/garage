@@ -13,6 +13,9 @@ env:
   BUNDLE_ID: ${{ vars.BUNDLE_ID || 'io.github.risixdzn.garage' }}
   DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-26
@@ -109,36 +112,22 @@ jobs:
           mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
           (cd build/ipa && zip -qry ../Garage-unsigned.ipa Payload)
 
-      - name: SideStore source
-        id: source
-        continue-on-error: true
-        if: ${{ env.DEVELOPMENT_TEAM == '' && env.CF_TOKEN != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ios-native') }}
+      - name: Publish for SideStore
+        if: ${{ env.DEVELOPMENT_TEAM == '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ios-native') }}
         env:
-          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ios-latest
         run: |
-          SUB=$(curl -fsS -H "Authorization: Bearer $CF_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/garage" | python3 -c 'import json,sys; print(json.load(sys.stdin)["result"]["subdomain"])')
-          BASE="https://ios.$SUB"
+          BASE="https://github.com/${{ github.repository }}/releases/download/$TAG"
           mkdir -p build/sidestore
           cp build/Garage-unsigned.ipa build/sidestore/Garage.ipa
           cp Garage/Assets.xcassets/AppIcon.appiconset/icon.png build/sidestore/icon.png
           VERSION=$(grep -m1 MARKETING_VERSION project.yml | sed -E 's/.*"(.*)".*/\1/')
           python3 tools/sidestore_source.py "$BASE" "$VERSION" "${{ github.run_number }}" build/sidestore > build/sidestore/source.json
-          echo "url=$BASE/source.json" >> "$GITHUB_OUTPUT"
-          cat build/sidestore/source.json
-
-      - name: Publish for SideStore
-        if: ${{ steps.source.outcome == 'success' }}
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ios/build/sidestore --project-name=garage --branch=ios --commit-dirty=true
-
-      - name: Source URL
-        if: ${{ steps.source.outcome == 'success' }}
-        run: echo "::notice title=SideStore source::${{ steps.source.outputs.url }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Garage para iPhone" --prerelease \
+            --notes "Build mais recente do app nativo. No SideStore, adicione a fonte: $BASE/source.json"
+          gh release upload "$TAG" build/sidestore/Garage.ipa build/sidestore/icon.png build/sidestore/source.json --clobber
+          echo "::notice title=SideStore source::$BASE/source.json"
 
       - uses: actions/upload-artifact@v4
         if: ${{ env.DEVELOPMENT_TEAM == '' }}
