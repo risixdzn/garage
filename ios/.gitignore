@@ -1,0 +1,6 @@
+Garage.xcodeproj/
+Garage/Info.plist
+build/
+.build/
+*.ipa
+__pycache__/

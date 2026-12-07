@@ -1,0 +1,107 @@
+name: iOS
+
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUNDLE_ID: ${{ vars.BUNDLE_ID || 'io.github.risixdzn.garage' }}
+  DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -version
+          swift --version
+
+      - name: Core tests
+        working-directory: ios/Packages/GarageCore
+        run: swift test
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build for simulator
+        run: |
+          set -o pipefail
+          xcodebuild -project Garage.xcodeproj -scheme Garage \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO build | tee build/sim.log | grep -E "error:|warning: .*(deprecated|unreachable)|BUILD" || true
+          grep -q "BUILD SUCCEEDED" build/sim.log
+
+      - name: Build errors
+        if: failure()
+        run: grep -E "error:" build/sim.log | sort -u | head -150 || true
+
+      - name: Upload to TestFlight
+        id: testflight
+        if: ${{ env.DEVELOPMENT_TEAM != '' }}
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project Garage.xcodeproj -scheme Garage -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Garage.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            "${AUTH[@]}" archive | grep -E "error:|ARCHIVE" || true
+          test -d build/Garage.xcarchive
+          cat > build/ExportOptions.plist <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$DEVELOPMENT_TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath build/Garage.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist -exportPath build/export "${AUTH[@]}"
+          rm -f "$KEY"
+
+      - name: Unsigned IPA (for SideStore / AltStore)
+        if: ${{ env.DEVELOPMENT_TEAM == '' }}
+        run: |
+          set -o pipefail
+          xcodebuild -project Garage.xcodeproj -scheme Garage -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} build | grep -E "error:|BUILD" || true
+          APP=$(find build/device -name Garage.app -path "*Release-iphoneos*" | head -1)
+          test -n "$APP"
+          mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Garage-unsigned.ipa Payload)
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ env.DEVELOPMENT_TEAM == '' }}
+        with:
+          name: Garage-unsigned-ipa
+          path: ios/build/Garage-unsigned.ipa
+          retention-days: 14
