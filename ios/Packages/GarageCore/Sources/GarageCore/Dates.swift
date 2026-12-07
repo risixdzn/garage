@@ -30,7 +30,7 @@ public enum Day {
         return (m <= 2 ? y + 1 : y, m, d)
     }
 
-    static func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
+    public static func pad(_ n: Int) -> String { n < 10 ? "0\(n)" : "\(n)" }
 
     public static func make(_ y: Int, _ m: Int, _ d: Int) -> String {
         let year = String(y)

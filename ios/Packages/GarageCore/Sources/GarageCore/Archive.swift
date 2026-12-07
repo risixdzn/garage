@@ -34,7 +34,7 @@ public enum TakeoutArchive {
         var data = garage.tidied()
         data.photos = data.placedPhotos()
         try? FileManager.default.removeItem(at: url)
-        let archive = try Archive(url: url, accessMode: .create)
+        let archive = try Archive(url: url, accessMode: .create, pathEncoding: nil)
         func add(_ path: String, _ bytes: Data, compress: Bool = true) throws {
             try archive.addEntry(with: path, type: .file, uncompressedSize: Int64(bytes.count),
                                  compressionMethod: compress ? .deflate : .none) { position, size in
@@ -55,7 +55,8 @@ public enum TakeoutArchive {
 
     /// Opens a zip and reads the takeout in it, or says why it can't be used.
     public static func read(_ url: URL) throws(ArchiveProblem) -> TakeoutContents {
-        guard let archive = try? Archive(url: url, accessMode: .read) else { throw .notZip }
+        let archive: Archive
+        do { archive = try Archive(url: url, accessMode: .read, pathEncoding: nil) } catch { throw .notZip }
         var files: [String: Data] = [:]
         for entry in archive where entry.type == .file {
             var bytes = Data()

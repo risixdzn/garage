@@ -39,7 +39,7 @@ jobs:
         run: swift test
 
       - name: Generate project
-        run: xcodegen generate
+        run: xcodegen generate && mkdir -p build
 
       - name: Build for simulator
         run: |
