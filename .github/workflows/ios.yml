@@ -54,6 +54,16 @@ jobs:
         if: failure()
         run: grep -E "error:" build/sim.log | sort -u | head -150 || true
 
+      - name: Warnings
+        run: grep -E "warning:" build/sim.log | grep -v "Run script build phase" | sort -u | head -80 || true
+
+      - name: Check translations
+        continue-on-error: true
+        run: |
+          xcodebuild -exportLocalizations -project Garage.xcodeproj -localizationPath build/loc -exportLanguage pt-BR \
+            -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO > build/loc.log 2>&1 || tail -20 build/loc.log
+          python3 tools/check_xliff.py build/loc/pt-BR.xcloc/Localized\ Contents/pt-BR.xliff
+
       - name: Upload to TestFlight
         id: testflight
         if: ${{ env.DEVELOPMENT_TEAM != '' }}
