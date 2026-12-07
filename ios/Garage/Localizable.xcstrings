@@ -1469,6 +1469,17 @@
         }
       }
     },
+    "Day": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dia"
+          }
+        }
+      }
+    },
     "Delete": {
       "extractionState": "manual",
       "localizations": {
@@ -2577,6 +2588,17 @@
         }
       }
     },
+    "Line": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linha"
+          }
+        }
+      }
+    },
     "Link names": {
       "extractionState": "manual",
       "localizations": {
@@ -2760,6 +2782,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tornar recorrente"
+          }
+        }
+      }
+    },
+    "Makes this iPhone exactly what the file says. What is here and not in the file is deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deixa este iPhone exatamente como está no arquivo. O que está aqui e não está no arquivo é apagado."
           }
         }
       }
@@ -4326,6 +4359,17 @@
         }
       }
     },
+    "Selected": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecionado"
+          }
+        }
+      }
+    },
     "Service": {
       "extractionState": "manual",
       "localizations": {
@@ -4975,6 +5019,17 @@
         }
       }
     },
+    "Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        }
+      }
+    },
     "Total": {
       "extractionState": "manual",
       "localizations": {
@@ -5331,6 +5386,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "provável %@"
+          }
+        }
+      }
+    },
+    "min": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mín"
           }
         }
       }

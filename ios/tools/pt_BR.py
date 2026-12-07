@@ -588,4 +588,11 @@ PT = {
     "B6ZE 4-cylinder": "B6ZE 4 cilindros",
     "115 hp": "115 cv",
     "Budget ": "Orçamento",
+    "Makes this iPhone exactly what the file says. What is here and not in the file is deleted.": "Deixa este iPhone exatamente como está no arquivo. O que está aqui e não está no arquivo é apagado.",
+    "Day": "Dia",
+    "Line": "Linha",
+    "Selected": "Selecionado",
+    "Today": "Hoje",
+    "min": "mín",
 }
+EXTRA += ["Makes this iPhone exactly what the file says. What is here and not in the file is deleted.", "Day", "Line", "Selected", "Today", "min"]
